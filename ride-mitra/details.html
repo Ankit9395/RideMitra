@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Details | Ride Mitra</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header id="header-container"></header>
+
+    <main class="container">
+        <!-- Main Detail Grid -->
+        <div class="detail-layout" id="detail-loading-wrapper">
+            <div style="grid-column: 1/-1; text-align: center; padding: 100px 0; color: var(--text-muted);">
+                Loading vehicle details...
+            </div>
+        </div>
+        
+        <div class="detail-layout" id="detail-main-wrapper" style="display: none;">
+            
+            <!-- Left Column: Specs, Images, Reviews -->
+            <section class="detail-content">
+                <div class="detail-img-box">
+                    <img id="detail-image" src="" alt="Vehicle Image">
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <span id="detail-badge" class="vehicle-type-badge">Car</span>
+                    <span id="detail-availability" class="status-pill available">Available</span>
+                </div>
+                
+                <h1 id="detail-title">Vehicle Name</h1>
+                
+                <div class="detail-meta">
+                    <span id="detail-rating" style="color: var(--accent); font-weight: 700;">⭐ 5.0</span>
+                    <span id="detail-location">📍 Kathmandu, Nepal</span>
+                    <span id="detail-brand" style="color: var(--text-muted);">Brand: Hyundai</span>
+                    <span id="detail-model" style="color: var(--text-muted);">Model Year: 2022</span>
+                </div>
+                
+                <div class="detail-specs-grid">
+                    <div class="detail-spec-card">
+                        <div style="font-size: 12px; color: var(--text-muted);">Engine Capacity</div>
+                        <div class="detail-spec-val" id="spec-engine">1200 cc</div>
+                    </div>
+                    <div class="detail-spec-card">
+                        <div style="font-size: 12px; color: var(--text-muted);">Fuel Type</div>
+                        <div class="detail-spec-val" id="spec-fuel">Petrol</div>
+                    </div>
+                    <div class="detail-spec-card">
+                        <div style="font-size: 12px; color: var(--text-muted);">Mileage</div>
+                        <div class="detail-spec-val" id="spec-mileage">18 km/l</div>
+                    </div>
+                    <div class="detail-spec-card">
+                        <div style="font-size: 12px; color: var(--text-muted);">Transmission</div>
+                        <div class="detail-spec-val" id="spec-trans">Manual</div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>Description</h3>
+                    <p id="detail-desc" style="color: var(--text-muted); line-height: 1.6;">No description available.</p>
+                </div>
+                
+                <!-- Owner Profile Section -->
+                <div class="detail-section">
+                    <h3>Hosted By</h3>
+                    <div style="display: flex; align-items: center; gap: 15px; background-color: var(--bg-card); border: 1px solid var(--border); padding: 15px 20px; border-radius: var(--radius-md);">
+                        <img id="owner-avatar" src="" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                        <div>
+                            <div id="owner-name" style="font-weight: 700;">Owner Name</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">Mitra Vehicle Partner</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews & Feedback -->
+                <div class="detail-section">
+                    <h3>Reviews & Feedback</h3>
+                    
+                    <!-- Write Review Form -->
+                    <div id="add-review-container" style="margin-top: 15px; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--border);"></div>
+
+                    <h4>Renter Reviews (<span id="reviews-count-badge">0</span>)</h4>
+                    <div class="reviews-list" id="reviews-list-container">
+                        <!-- populated dynamically -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Column: Sticky Booking Widget -->
+            <aside>
+                <div class="booking-card">
+                    <h3>Book This Ride</h3>
+                    <div class="vehicle-price" style="margin-bottom: 20px;">
+                        <strong id="price-per-day-badge" style="font-size: 28px; color: var(--primary);">Rs. 0</strong> / day
+                    </div>
+                    
+                    <form id="booking-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="search-field">
+                            <label for="book-start">Pickup Date</label>
+                            <input type="date" id="book-start" required>
+                        </div>
+                        <div class="search-field">
+                            <label for="book-end">Return Date</label>
+                            <input type="date" id="book-end" required>
+                        </div>
+                        
+                        <!-- Price Calculation Box -->
+                        <div class="price-calc" id="price-calc-box" style="display: none;">
+                            <div class="price-calc-row">
+                                <span id="calc-days-label">Rs. 0 x 0 days</span>
+                                <span id="calc-base-total">Rs. 0</span>
+                            </div>
+                            <div class="price-calc-row">
+                                <span>Platform Service Fee (5%)</span>
+                                <span id="calc-service-fee">Rs. 0</span>
+                            </div>
+                            <div class="price-calc-row total">
+                                <span>Grand Total</span>
+                                <span id="calc-grand-total">Rs. 0</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" id="book-submit-btn">Request Booking</button>
+                    </form>
+                </div>
+            </aside>
+            
+        </div>
+    </main>
+
+    <!-- Payment Gateway Simulation Modal -->
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeCheckoutModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; text-align: center;">Secure Checkout Gateway</h3>
+            
+            <div id="checkout-details" style="background-color: var(--bg-main); padding: 15px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 14px;">
+                <!-- Filled dynamically -->
+            </div>
+            
+            <form id="payment-gateway-form" style="display: flex; flex-direction: column; gap: 15px;">
+                <div class="auth-form-group">
+                    <label>Choose Payment Gateway</label>
+                    <div style="display: flex; gap: 15px; margin-top: 5px;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: var(--bg-main); border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); flex: 1; justify-content: center;">
+                            <input type="radio" name="gateway" value="esewa" checked style="accent-color: #60bb46;">
+                            <span style="color: #60bb46; font-weight: 700;">eSewa</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; background: var(--bg-main); border: 1px solid var(--border); padding: 10px; border-radius: var(--radius-md); flex: 1; justify-content: center;">
+                            <input type="radio" name="gateway" value="khalti" style="accent-color: #5c2d91;">
+                            <span style="color: #5c2d91; font-weight: 700;">Khalti</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label id="phone-label">Gateway Mobile Number</label>
+                    <input type="tel" id="gateway-phone" placeholder="98XXXXXXXX" required pattern="9[78][0-9]{8}" title="Enter valid Nepalese 10-digit mobile number">
+                </div>
+                
+                <div class="auth-form-group">
+                    <label>Simulated PIN / Password</label>
+                    <input type="password" id="gateway-pin" placeholder="••••" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="pay-submit-btn">Pay & Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <footer id="footer-container"></footer>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module">
+        import API from './js/api.js';
+        import Auth from './js/auth.js';
+
+        let currentVehicle = null;
+        let calculatedDetails = {
+            days: 0,
+            baseTotal: 0,
+            serviceFee: 0,
+            grandTotal: 0,
+            startDate: '',
+            endDate: ''
+        };
+
+        const vehicleId = new URLSearchParams(window.location.search).get('id');
+        if (!vehicleId) {
+            window.location.href = 'listing.html';
+        }
+
+        // Initialize checkout modals
+        window.closeCheckoutModal = () => {
+            document.getElementById('checkout-modal').classList.remove('active');
+        };
+
+        // Set date pickers logic
+        const startPicker = document.getElementById('book-start');
+        const endPicker = document.getElementById('book-end');
+        
+        const today = new Date().toISOString().split('T')[0];
+        startPicker.min = today;
+        endPicker.min = today;
+
+        startPicker.addEventListener('change', () => {
+            endPicker.min = startPicker.value;
+            calculatePricing();
+        });
+        endPicker.addEventListener('change', calculatePricing);
+
+        async function loadVehicleDetails() {
+            try {
+                const vehicle = await API.getVehicleById(vehicleId);
+                currentVehicle = vehicle;
+                
+                // Hide loading, show main wrapper
+                document.getElementById('detail-loading-wrapper').style.display = 'none';
+                document.getElementById('detail-main-wrapper').style.display = 'grid';
+
+                // Populate elements
+                document.getElementById('detail-image').src = vehicle.image;
+                document.getElementById('detail-badge').textContent = vehicle.type.toUpperCase();
+                
+                const avBadge = document.getElementById('detail-availability');
+                if (vehicle.available) {
+                    avBadge.textContent = 'Available';
+                    avBadge.className = 'status-pill available';
+                } else {
+                    avBadge.textContent = 'Rented / Unavailable';
+                    avBadge.className = 'status-pill unavailable';
+                    document.getElementById('book-submit-btn').disabled = true;
+                    document.getElementById('book-submit-btn').textContent = 'Unavailable';
+                }
+
+                document.getElementById('detail-title').textContent = vehicle.name;
+                document.getElementById('detail-rating').textContent = `⭐ ${vehicle.rating.toFixed(1)} / 5.0`;
+                document.getElementById('detail-location').textContent = `📍 ${vehicle.location}`;
+                document.getElementById('detail-brand').textContent = `Brand: ${vehicle.brand}`;
+                document.getElementById('detail-model').textContent = `Year: ${vehicle.model}`;
+                
+                // Specifications
+                document.getElementById('spec-engine').textContent = vehicle.specifications.engine || 'N/A';
+                document.getElementById('spec-fuel').textContent = vehicle.specifications.fuel || 'Petrol';
+                document.getElementById('spec-mileage').textContent = vehicle.specifications.mileage || 'N/A';
+                document.getElementById('spec-trans').textContent = vehicle.specifications.transmission || 'Manual';
+                
+                document.getElementById('detail-desc').textContent = vehicle.description;
+                document.getElementById('price-per-day-badge').textContent = `Rs. ${vehicle.pricePerDay}`;
+                
+                // Owner Info
+                document.getElementById('owner-avatar').src = vehicle.owner.avatar;
+                document.getElementById('owner-name').textContent = vehicle.owner.name;
+
+                // Reviews List
+                document.getElementById('reviews-count-badge').textContent = vehicle.reviews.length;
+                const revContainer = document.getElementById('reviews-list-container');
+                revContainer.innerHTML = '';
+                
+                if (vehicle.reviews.length === 0) {
+                    revContainer.innerHTML = `<div style="color: var(--text-muted); font-size: 14px;">No reviews yet for this vehicle.</div>`;
+                } else {
+                    vehicle.reviews.forEach(r => {
+                        const div = document.createElement('div');
+                        div.className = 'review-item';
+                        div.innerHTML = `
+                            <div class="review-header">
+                                <span class="review-user">${r.userName} <span style="color: var(--accent); margin-left: 10px;">${'⭐'.repeat(r.rating)}</span></span>
+                                <span class="review-date">${r.createdAt}</span>
+                            </div>
+                            <p style="color: var(--text-muted); font-size: 14px;">${r.comment || 'No comment written.'}</p>
+                        `;
+                        revContainer.appendChild(div);
+                    });
+                }
+                
+                // Initialize the direct review form
+                initReviewForm();
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('detail-loading-wrapper').innerHTML = `
+                    <div style="color: var(--danger);">
+                        Failed to fetch vehicle. Database server may be offline.
+                    </div>
+                `;
+            }
+        }
+
+        function initReviewForm() {
+            const formContainer = document.getElementById('add-review-container');
+            if (!formContainer) return;
+
+            const isLoggedIn = Auth.isLoggedIn();
+            if (!isLoggedIn) {
+                formContainer.innerHTML = `
+                    <div style="background-color: var(--bg-main); border: 1px solid var(--border); padding: 15px; border-radius: var(--radius-md); text-align: center; font-size: 14px; color: var(--text-muted);">
+                        🔑 Please <a href="login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}" style="color: var(--primary); font-weight: 600;">Login / Register</a> to write a review.
+                    </div>
+                `;
+                return;
+            }
+
+            const currentUser = Auth.getCurrentUser();
+            formContainer.innerHTML = `
+                <h4 style="margin-bottom: 12px; font-size:15px;">Write a Review</h4>
+                <form id="details-review-form" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                        <div class="auth-form-group" style="margin-bottom:0; flex: 1; max-width: 200px;">
+                            <label for="review-rating" style="font-size: 12px; margin-bottom: 4px; display:block;">Rating (Stars)</label>
+                            <select id="review-rating" required style="width: 100%; padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit;">
+                                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
+                                <option value="3">⭐⭐⭐ (3 - Average)</option>
+                                <option value="2">⭐⭐ (2 - Poor)</option>
+                                <option value="1">⭐ (1 - Terrible)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="auth-form-group" style="margin-bottom:0;">
+                        <label for="review-comment" style="font-size: 12px; margin-bottom: 4px; display:block;">Your Comment</label>
+                        <textarea id="review-comment" placeholder="Describe your experience with this vehicle..." style="width: 100%; min-height: 70px; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 13px;" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" id="submit-review-btn" style="align-self: flex-start; padding: 6px 15px;">Submit Review</button>
+                </form>
+            `;
+
+            // Handle Review Submit
+            document.getElementById('details-review-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const rating = document.getElementById('review-rating').value;
+                const comment = document.getElementById('review-comment').value;
+                const submitBtn = document.getElementById('submit-review-btn');
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
+                try {
+                    await API.submitReview({
+                        vehicleId: vehicleId,
+                        userId: currentUser.id,
+                        rating: rating,
+                        comment: comment
+                    });
+
+                    showToast('Thank you! Your review has been published.', 'success');
+                    
+                    // Reload details dynamically
+                    loadVehicleDetails();
+                } catch(err) {
+                    showToast(err.message || 'Failed to submit review', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Review';
+                }
+            });
+        }
+
+        function calculatePricing() {
+            const start = new Date(startPicker.value);
+            const end = new Date(endPicker.value);
+            
+            if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) {
+                document.getElementById('price-calc-box').style.display = 'none';
+                return;
+            }
+            
+            // Calculate days (min 1 day)
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; 
+            
+            const pricePerDay = parseFloat(currentVehicle.pricePerDay);
+            const baseTotal = pricePerDay * diffDays;
+            const serviceFee = Math.round(baseTotal * 0.05); // 5% fee
+            const grandTotal = baseTotal + serviceFee;
+            
+            // Save state
+            calculatedDetails = {
+                days: diffDays,
+                baseTotal: baseTotal,
+                serviceFee: serviceFee,
+                grandTotal: grandTotal,
+                startDate: startPicker.value,
+                endDate: endPicker.value
+            };
+            
+            // Update fields
+            document.getElementById('calc-days-label').textContent = `Rs. ${pricePerDay} x ${diffDays} day${diffDays > 1 ? 's' : ''}`;
+            document.getElementById('calc-base-total').textContent = `Rs. ${baseTotal}`;
+            document.getElementById('calc-service-fee').textContent = `Rs. ${serviceFee}`;
+            document.getElementById('calc-grand-total').textContent = `Rs. ${grandTotal}`;
+            
+            document.getElementById('price-calc-box').style.display = 'flex';
+        }
+
+        // Booking form triggers checkout confirmation
+        document.getElementById('booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const user = Auth.getCurrentUser();
+            if (!user) {
+                showToast('Please login to reserve a vehicle', 'error');
+                setTimeout(() => {
+                    window.location.href = `login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                }, 1000);
+                return;
+            }
+            
+            if (user.role === 'owner' && currentVehicle.ownerId === user.id) {
+                showToast('You cannot book your own vehicle listing', 'error');
+                return;
+            }
+
+            if (calculatedDetails.days <= 0) {
+                showToast('Please select valid rental dates', 'error');
+                return;
+            }
+
+            // Open simulated payment modal
+            document.getElementById('checkout-details').innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>Vehicle:</strong> <span>${currentVehicle.name}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><strong>Rental Period:</strong> <span>${calculatedDetails.startDate} to ${calculatedDetails.endDate} (${calculatedDetails.days} days)</span></div>
+                <div style="display:flex; justify-content:space-between; border-top: 1px solid var(--border); padding-top:8px; font-weight:700;"><strong>Total Payable:</strong> <span>Rs. ${calculatedDetails.grandTotal}</span></div>
+            `;
+            
+            document.getElementById('checkout-modal').classList.add('active');
+        });
+
+        // Checkout submit payment processing
+        document.getElementById('payment-gateway-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const user = Auth.getCurrentUser();
+            const gateway = document.querySelector('input[name="gateway"]:checked').value;
+            const phone = document.getElementById('gateway-phone').value;
+            const pin = document.getElementById('gateway-pin').value;
+            
+            const paySubmitBtn = document.getElementById('pay-submit-btn');
+            paySubmitBtn.disabled = true;
+            paySubmitBtn.textContent = 'Processing Secure Payment...';
+            
+            try {
+                // 1. Create the booking entry in Database
+                const bookRes = await API.createBooking({
+                    renterId: user.id,
+                    vehicleId: currentVehicle.id,
+                    startDate: calculatedDetails.startDate,
+                    endDate: calculatedDetails.endDate,
+                    totalPrice: calculatedDetails.grandTotal
+                });
+                
+                const bookingId = bookRes.booking.id;
+                
+                // 2. Charge simulation call
+                const payRes = await API.processPayment({
+                    bookingId: bookingId,
+                    paymentMethod: gateway,
+                    amount: calculatedDetails.grandTotal,
+                    phoneNumber: phone,
+                    pin: pin
+                });
+                
+                showToast(`Payment successful via ${gateway.toUpperCase()}! Transaction: ${payRes.transactionId}`, 'success');
+                
+                closeCheckoutModal();
+                
+                setTimeout(() => {
+                    window.location.href = 'dashboard-user.html';
+                }, 1500);
+
+            } catch (err) {
+                showToast(err.message || 'Payment failed', 'error');
+                paySubmitBtn.disabled = false;
+                paySubmitBtn.textContent = 'Pay & Confirm Booking';
+            }
+        });
+
+        loadVehicleDetails();
+    </script>
+</body>
+</html>
